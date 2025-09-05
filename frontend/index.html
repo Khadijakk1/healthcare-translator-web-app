@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Translator & Text-to-Speech</title>
+</head>
+<body>
+  <h2>Translate & Speak</h2>
+  <form id="translateForm">
+    <label>Text:</label><br>
+    <input type="text" name="text" required><br><br>
+
+    <label>From Language (code):</label><br>
+    <input type="text" name="input_lang_code" value="en" required><br><br>
+
+    <label>To Language (code):</label><br>
+    <input type="text" name="output_lang_code" value="es" required><br><br>
+
+    <button type="submit">Translate</button>
+  </form>
+
+  <h3>Result:</h3>
+  <p id="translatedText"></p>
+  <audio id="audioPlayer" controls></audio>
+
+  <script>
+    document.getElementById("translateForm").onsubmit = async (e) => {
+      e.preventDefault();
+
+      let formData = new FormData(e.target);
+
+      let res = await fetch("/translate/", {
+        method: "POST",
+        body: formData
+      });
+
+      let data = await res.json();
+
+      if (data.error) {
+        alert("Error: " + data.error);
+      } else {
+        document.getElementById("translatedText").innerText =
+          "Translated: " + data.translated_text;
+
+        // Load audio (decrypted through /audio endpoint)
+        document.getElementById("audioPlayer").src = "/audio/" + data.audio_file;
+      }
+    };
+  </script>
+</body>
+</html>
