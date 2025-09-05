@@ -17,9 +17,14 @@ logging.basicConfig(
     format="%(asctime)s - %(levelname)s - %(message)s"
 )
 
-# Encryption Key for Audio
-encryption_key = Fernet.generate_key()
-cipher = Fernet(encryption_key)
+# Encryption Key for Audio (read from environment variable)
+encryption_key = os.getenv("FERNET_KEY")
+
+if not encryption_key:
+    raise ValueError("FERNET_KEY environment variable is not set!")
+
+cipher = Fernet(encryption_key.encode())
+
 
 # Directory to store audio files
 AUDIO_DIR = "audio_files"
